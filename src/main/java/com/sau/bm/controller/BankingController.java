@@ -1,10 +1,18 @@
 package com.sau.bm.controller;
 
-import com.sau.bm.model.Account;
-import com.sau.bm.model.Customer;
-import com.sau.bm.model.Loan;
-import com.sau.bm.service.BankingService;
+import com.sau.bm.dtos.AccountDTO;
+import com.sau.bm.dtos.CustomerDTO;
+import com.sau.bm.dtos.LoanDTO;
+import com.sau.bm.exception.InvalidAmountException;
+import com.sau.bm.exception.InvalidBalanceException;
+import com.sau.bm.exception.ResourceAlreadyExistsException;
+import com.sau.bm.exception.ResourceNotFoundException;
+import com.sau.bm.service.AccountService;
+import com.sau.bm.service.CustomerService;
+import com.sau.bm.service.LoanService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -17,7 +25,10 @@ import java.time.LocalDate;
 @RequiredArgsConstructor
 public class BankingController {
 
-    private final BankingService bankingService;
+    // The same services as the API, so the pages follow the same rules.
+    private final AccountService accountService;
+    private final CustomerService customerService;
+    private final LoanService loanService;
 
     @GetMapping("/")
     public String index(){
@@ -27,29 +38,29 @@ public class BankingController {
     // ---------- ACCOUNTS ----------
     @GetMapping("/accounts")
     public String accountsPage(Model model){
-        model.addAttribute("accounts", bankingService.getAllAccounts());
+        model.addAttribute("accounts", accountService.getAllAccounts());
         // Loan modalında müşteri seçmek için customers da lazım
-        model.addAttribute("customers", bankingService.getAllCustomers());
+        model.addAttribute("customers", customerService.getAllCustomers());
         return "accounts";
     }
 
     @PostMapping("/accounts/add")
-    public String addAccount(@ModelAttribute Account account, RedirectAttributes redirectAttributes){
-        bankingService.saveAccount(account);
+    public String addAccount(@ModelAttribute AccountDTO account, RedirectAttributes redirectAttributes){
+        accountService.createAccount(account);
         redirectAttributes.addFlashAttribute("message", "Account created successfully");
         return "redirect:/accounts";
     }
 
     @PostMapping("/accounts/update")
-    public String updateAccount(@ModelAttribute Account account, RedirectAttributes redirectAttributes){
-        bankingService.saveAccount(account);
+    public String updateAccount(@ModelAttribute AccountDTO account, RedirectAttributes redirectAttributes){
+        accountService.updateAccount(account.getId(), account);
         redirectAttributes.addFlashAttribute("message", "Account updated successfully");
         return "redirect:/accounts";
     }
 
     @PostMapping("/accounts/delete")
     public String deleteAccount(@RequestParam Long id, RedirectAttributes redirectAttributes){
-        bankingService.deleteAccountById(id);
+        accountService.deleteAccount(id);
         redirectAttributes.addFlashAttribute("message", "Account deleted successfully");
         return "redirect:/accounts";
     }
@@ -57,18 +68,10 @@ public class BankingController {
     @PostMapping("/accounts/loan")
     public String loanFromAccount(@RequestParam Long accountId,
                                   @RequestParam Long customerId,
-                                  @RequestParam String loanDate,  // "2025-03-20" gibi gelir
-                                  @RequestParam String amount,
+                                  @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate loanDate,
+                                  @RequestParam BigDecimal amount,
                                   RedirectAttributes redirectAttributes){
-        Loan loan = new Loan();
-        loan.setAccount(bankingService.getAccountById(accountId).orElse(null));
-        loan.setCustomer(bankingService.getCustomerById(customerId).orElse(null));
-
-        LocalDate date = LocalDate.parse(loanDate);
-        loan.setLoanDate(date);
-
-        loan.setAmount(new BigDecimal(amount));
-        bankingService.saveLoan(loan);
+        loanService.createLoan(loan(customerId, accountId, loanDate, amount));
         redirectAttributes.addFlashAttribute("message", "Successfully loaned to account");
         return "redirect:/accounts";
     }
@@ -76,28 +79,28 @@ public class BankingController {
     // ---------- CUSTOMERS ----------
     @GetMapping("/customers")
     public String customersPage(Model model){
-        model.addAttribute("customers", bankingService.getAllCustomers());
-        model.addAttribute("accounts", bankingService.getAllAccounts());
+        model.addAttribute("customers", customerService.getAllCustomers());
+        model.addAttribute("accounts", accountService.getAllAccounts());
         return "customers";
     }
 
     @PostMapping("/customers/add")
-    public String addCustomer(@ModelAttribute Customer customer, RedirectAttributes redirectAttributes){
-        bankingService.saveCustomer(customer);
+    public String addCustomer(@ModelAttribute CustomerDTO customer, RedirectAttributes redirectAttributes){
+        customerService.createCustomer(customer);
         redirectAttributes.addFlashAttribute("message", "Customer created successfully");
         return "redirect:/customers";
     }
 
     @PostMapping("/customers/update")
-    public String updateCustomer(@ModelAttribute Customer customer, RedirectAttributes redirectAttributes){
-        bankingService.saveCustomer(customer);
+    public String updateCustomer(@ModelAttribute CustomerDTO customer, RedirectAttributes redirectAttributes){
+        customerService.updateCustomer(customer.getId(), customer);
         redirectAttributes.addFlashAttribute("message", "Customer updated successfully");
         return "redirect:/customers";
     }
 
     @PostMapping("/customers/delete")
     public String deleteCustomer(@RequestParam Long id, RedirectAttributes redirectAttributes){
-        bankingService.deleteCustomerById(id);
+        customerService.deleteCustomer(id);
         redirectAttributes.addFlashAttribute("message", "Customer deleted successfully");
         return "redirect:/customers";
     }
@@ -105,18 +108,10 @@ public class BankingController {
     @PostMapping("/customers/loan")
     public String loanFromCustomer(@RequestParam Long customerId,
                                    @RequestParam Long accountId,
-                                   @RequestParam String loanDate, // "2025-03-20"
-                                   @RequestParam String amount,
+                                   @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate loanDate,
+                                   @RequestParam BigDecimal amount,
                                    RedirectAttributes redirectAttributes){
-        Loan loan = new Loan();
-        loan.setCustomer(bankingService.getCustomerById(customerId).orElse(null));
-        loan.setAccount(bankingService.getAccountById(accountId).orElse(null));
-
-        LocalDate date = LocalDate.parse(loanDate);
-        loan.setLoanDate(date);
-
-        loan.setAmount(new BigDecimal(amount));
-        bankingService.saveLoan(loan);
+        loanService.createLoan(loan(customerId, accountId, loanDate, amount));
         redirectAttributes.addFlashAttribute("message", "Successfully loaned to customer");
         return "redirect:/customers";
     }
@@ -124,9 +119,9 @@ public class BankingController {
     // ---------- LOANS ----------
     @GetMapping("/loans")
     public String loansPage(Model model){
-        model.addAttribute("loans", bankingService.getAllLoans());
-        model.addAttribute("customers", bankingService.getAllCustomers());
-        model.addAttribute("accounts", bankingService.getAllAccounts());
+        model.addAttribute("loans", loanService.getAllLoans());
+        model.addAttribute("customers", customerService.getAllCustomers());
+        model.addAttribute("accounts", accountService.getAllAccounts());
         return "loans";
     }
 
@@ -134,27 +129,35 @@ public class BankingController {
     public String updateLoan(@RequestParam Long id,
                              @RequestParam Long customerId,
                              @RequestParam Long accountId,
-                             @RequestParam String loanDate,  // "2025-03-20"
-                             @RequestParam String amount,
+                             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate loanDate,
+                             @RequestParam BigDecimal amount,
                              RedirectAttributes redirectAttributes){
-
-        Loan loan = bankingService.getLoanById(id).orElse(new Loan());
-        loan.setCustomer(bankingService.getCustomerById(customerId).orElse(null));
-        loan.setAccount(bankingService.getAccountById(accountId).orElse(null));
-
-        LocalDate date = LocalDate.parse(loanDate);
-        loan.setLoanDate(date);
-
-        loan.setAmount(new BigDecimal(amount));
-        bankingService.saveLoan(loan);
+        loanService.updateLoan(id, loan(customerId, accountId, loanDate, amount));
         redirectAttributes.addFlashAttribute("message", "Loan updated successfully");
         return "redirect:/loans";
     }
 
     @PostMapping("/loans/delete")
     public String deleteLoan(@RequestParam Long id, RedirectAttributes redirectAttributes){
-        bankingService.deleteLoanById(id);
+        loanService.deleteLoan(id);
         redirectAttributes.addFlashAttribute("message", "Loan deleted successfully");
         return "redirect:/loans";
+    }
+
+    /** When a rule is broken, the page of the form comes back and says which one. */
+    @ExceptionHandler({InvalidBalanceException.class, InvalidAmountException.class,
+            ResourceNotFoundException.class, ResourceAlreadyExistsException.class})
+    public String explain(RuntimeException problem, HttpServletRequest request, RedirectAttributes redirectAttributes){
+        redirectAttributes.addFlashAttribute("error", problem.getMessage());
+        String form = request.getRequestURI().substring(request.getContextPath().length());
+        return "redirect:/" + form.split("/")[1]; // "/accounts/add" -> "/accounts"
+    }
+
+    private LoanDTO loan(Long customerId, Long accountId, LocalDate loanDate, BigDecimal amount){
+        CustomerDTO customer = new CustomerDTO();
+        customer.setId(customerId);
+        AccountDTO account = new AccountDTO();
+        account.setId(accountId);
+        return new LoanDTO(0, loanDate, amount, customer, account);
     }
 }

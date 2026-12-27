@@ -29,7 +29,7 @@ public class Loan {
     private Account account;
 
     public LoanDTO viewAsLoanDTO() {
-        return new LoanDTO(id, loanDate, amount);
+        return new LoanDTO(id, loanDate, amount, customer.viewAsCustomerDTO(), account.viewAsAccountDTO());
     }
 
     public Loan() {
@@ -91,7 +91,7 @@ public class Loan {
 
     @Override
     public String toString() {
-        return "Rental{" +
+        return "Loan{" +
                 "id=" + id +
                 ", loanDate=" + loanDate +
                 ", amount=" + amount +

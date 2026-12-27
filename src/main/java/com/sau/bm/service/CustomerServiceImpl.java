@@ -18,7 +18,7 @@ public class CustomerServiceImpl implements CustomerService {
         this.customerRepository = customerRepository;
     }
 
-    public CustomerDTO getCustomerById(Long id) {
+    public CustomerDTO getCustomerById(long id) {
         return customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.ERROR_CUSTOMER_NOT_FOUND + ": " + id)).viewAsCustomerDTO();
     }
@@ -27,16 +27,11 @@ public class CustomerServiceImpl implements CustomerService {
         return customerRepository.findAll().stream().map(Customer::viewAsCustomerDTO).toList();
     }
 
-    @Override
-    public CustomerDTO getCustomerById(long id) {
-        return null;
-    }
-
     public CustomerDTO createCustomer(CustomerDTO customerDTO) {
         if (customerRepository.findById(customerDTO.getId()).isPresent()) {
             throw new ResourceAlreadyExistsException(ErrorMessages.ERROR_CUSTOMER_ALREADY_EXIST + customerDTO.getId());
         }
-        Customer customer = new Customer(customerDTO.getId(), customerDTO.getName(), customerDTO.getAddress(), customerDTO.getCity());
+        Customer customer = new Customer(0, customerDTO.getName(), customerDTO.getAddress(), customerDTO.getCity());
         return customerRepository.save(customer).viewAsCustomerDTO();
     }
 
@@ -53,7 +48,6 @@ public class CustomerServiceImpl implements CustomerService {
         // Güncellenmiş entity'yi kaydediyoruz ve DTO olarak döndürüyoruz.
         return customerRepository.save(customer).viewAsCustomerDTO();
     }
-
 
     public void deleteCustomer(long id) {
         customerRepository.findById(id)

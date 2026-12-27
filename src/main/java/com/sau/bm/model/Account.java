@@ -70,7 +70,7 @@ public class Account {
 
     @Override
     public String toString() {
-        return "Car{" +
+        return "Account{" +
                 "id=" + id +
                 ", branch='" + branch + '\'' +
                 ", balance='" + balance + '\'' +

@@ -14,6 +14,9 @@
   <div th:if="${message}" class="alert alert-success">
     <p th:text="${message}"></p>
   </div>
+  <div th:if="${error}" class="alert alert-danger">
+    <p th:text="${error}"></p>
+  </div>
   <div class="mb-3">
     <a class="btn btn-primary" th:href="@{/}">
       <i class="bi bi-arrow-left"></i> Go Back
@@ -39,13 +42,13 @@
     <tbody>
     <tr th:each="loan : ${loans}">
       <td th:text="${loan.id}"></td>
-      <td th:text="${loan.customer.id}"></td>
-      <td th:text="${loan.account.id}"></td>
-      <td th:text="${loan.customer.name}"></td>
-      <td th:text="${loan.customer.address}"></td>
-      <td th:text="${loan.customer.city}"></td>
-      <td th:text="${loan.account.branch}"></td>
-      <td th:text="${loan.account.balance}"></td>
+      <td th:text="${loan.customerDTO.id}"></td>
+      <td th:text="${loan.accountDTO.id}"></td>
+      <td th:text="${loan.customerDTO.name}"></td>
+      <td th:text="${loan.customerDTO.address}"></td>
+      <td th:text="${loan.customerDTO.city}"></td>
+      <td th:text="${loan.accountDTO.branch}"></td>
+      <td th:text="${loan.accountDTO.balance}"></td>
       <td th:text="${loan.loanDate}"></td>
       <td th:text="${loan.amount}"></td>
       <td>
@@ -54,13 +57,13 @@
                 data-bs-toggle="modal"
                 data-bs-target="#updateLoanModal"
                 th:attr="data-id=${loan.id},
-                         data-customerid=${loan.customer.id},
-                         data-customername=${loan.customer.name},
-                         data-customeraddress=${loan.customer.address},
-                         data-customercity=${loan.customer.city},
-                         data-accountid=${loan.account.id},
-                         data-accountbranch=${loan.account.branch},
-                         data-accountbalance=${loan.account.balance},
+                         data-customerid=${loan.customerDTO.id},
+                         data-customername=${loan.customerDTO.name},
+                         data-customeraddress=${loan.customerDTO.address},
+                         data-customercity=${loan.customerDTO.city},
+                         data-accountid=${loan.accountDTO.id},
+                         data-accountbranch=${loan.accountDTO.branch},
+                         data-accountbalance=${loan.accountDTO.balance},
                          data-loandate=${loan.loanDate},
                          data-amount=${loan.amount}">
           <i class="bi bi-pencil-square"></i> Update
@@ -70,11 +73,11 @@
                 data-bs-toggle="modal"
                 data-bs-target="#deleteLoanModal"
                 th:attr="data-id=${loan.id},
-                         data-customername=${loan.customer.name},
-                         data-customeraddress=${loan.customer.address},
-                         data-customercity=${loan.customer.city},
-                         data-accountbranch=${loan.account.branch},
-                         data-accountbalance=${loan.account.balance},
+                         data-customername=${loan.customerDTO.name},
+                         data-customeraddress=${loan.customerDTO.address},
+                         data-customercity=${loan.customerDTO.city},
+                         data-accountbranch=${loan.accountDTO.branch},
+                         data-accountbalance=${loan.accountDTO.balance},
                          data-loandate=${loan.loanDate},
                          data-amount=${loan.amount}">
           <i class="bi bi-trash"></i> Delete

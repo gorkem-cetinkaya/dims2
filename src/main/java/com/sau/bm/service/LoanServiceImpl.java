@@ -1,7 +1,5 @@
 package com.sau.bm.service;
 
-import com.sau.bm.dtos.AccountDTO;
-import com.sau.bm.dtos.CustomerDTO;
 import com.sau.bm.dtos.LoanDTO;
 import com.sau.bm.model.Account;
 import com.sau.bm.exception.ErrorMessages;
@@ -31,14 +29,8 @@ public class LoanServiceImpl implements LoanService {
     }
 
     public LoanDTO getLoanById(long id) {
-        Loan l = loanRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.ERROR_LOAN_NOT_FOUND + ": " + id));
-        LoanDTO loanDTO = new LoanDTO(l.getId(), l.getLoanDate(), l.getAmount());
-        CustomerDTO customerDTO = new CustomerDTO(l.getCustomer().getId(), l.getCustomer().getName(), l.getCustomer().getAddress(), l.getCustomer().getCity());
-        loanDTO.setCustomerDTO(customerDTO);
-        AccountDTO accountDTO = new AccountDTO(l.getAccount().getId(), l.getAccount().getBranch(), l.getAccount().getBalance());
-        loanDTO.setAccountDTO(accountDTO);
-        return loanDTO;
+        return loanRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.ERROR_LOAN_NOT_FOUND + ": " + id)).viewAsLoanDTO();
     }
 
     public List<LoanDTO> getAllLoans() {
@@ -50,6 +42,9 @@ public class LoanServiceImpl implements LoanService {
             throw new ResourceAlreadyExistsException("Loan already exists: " + loanDTO.getId());
         }
 
+        if (loanDTO.getAccountDTO() == null || loanDTO.getCustomerDTO() == null) {
+            throw new ResourceNotFoundException("A loan needs a customer and an account");
+        }
         Account account = accountRepository.findById(loanDTO.getAccountDTO().getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Account not found: " + loanDTO.getAccountDTO().getId()));
 
@@ -63,7 +58,7 @@ public class LoanServiceImpl implements LoanService {
             throw new InvalidAmountException("Amount cannot exceed account balance");
         }
 
-        Loan loan = new Loan(loanDTO.getId(), loanDTO.getLoanDate(), loanDTO.getAmount());
+        Loan loan = new Loan(0, loanDTO.getLoanDate(), loanDTO.getAmount());
 
         loan.setAccount(account);
         loan.setCustomer(customer);
@@ -78,6 +73,9 @@ public class LoanServiceImpl implements LoanService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         ErrorMessages.ERROR_LOAN_NOT_FOUND + ": " + id));
 
+        if (loanDTO.getAccountDTO() == null || loanDTO.getCustomerDTO() == null) {
+            throw new ResourceNotFoundException("A loan needs a customer and an account");
+        }
         Account account = accountRepository.findById(loanDTO.getAccountDTO().getId())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         ErrorMessages.ERROR_ACCOUNT_NOT_FOUND + ": " + loanDTO.getAccountDTO().getId()));

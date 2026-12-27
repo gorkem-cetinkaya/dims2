@@ -15,6 +15,9 @@
   <div th:if="${message}" class="alert alert-success">
     <p th:text="${message}"></p>
   </div>
+  <div th:if="${error}" class="alert alert-danger">
+    <p th:text="${error}"></p>
+  </div>
   <div class="mb-3">
     <a class="btn btn-primary" th:href="@{/}">
       <i class="bi bi-arrow-left"></i> Go Back

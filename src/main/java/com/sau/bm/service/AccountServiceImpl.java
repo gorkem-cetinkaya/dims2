@@ -36,7 +36,7 @@ public class AccountServiceImpl implements AccountService {
         if (accountDTO.getBalance() == null || accountDTO.getBalance().compareTo(BigDecimal.ZERO) < 0) {
             throw new InvalidBalanceException("Balance cannot be negative");
         }
-        Account account = new Account(accountDTO.getId(), accountDTO.getBranch(), accountDTO.getBalance());
+        Account account = new Account(0, accountDTO.getBranch(), accountDTO.getBalance());
         return accountRepository.save(account).viewAsAccountDTO();
     }
 

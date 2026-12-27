@@ -2,7 +2,7 @@ package com.sau.bm.controller;
 
 import com.sau.bm.dtos.CustomerDTO;
 import com.sau.bm.model.Customer;
-import com.sau.bm.service.CustomerServiceImpl;
+import com.sau.bm.service.CustomerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,9 +12,9 @@ import java.util.List;
 @RestController
 @RequestMapping("/customer")
 public class CustomerController {
-    private CustomerServiceImpl customerService;
+    private final CustomerService customerService;
 
-    public CustomerController(CustomerServiceImpl customerService) {
+    public CustomerController(CustomerService customerService) {
         this.customerService = customerService;
     }
 
