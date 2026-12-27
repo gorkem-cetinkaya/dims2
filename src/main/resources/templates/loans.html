@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Loan List</title>
   <!-- Bootstrap & Icons CDN -->
   <link rel="stylesheet"
@@ -23,6 +24,7 @@
     </a>
   </div>
 
+  <div class="table-responsive">
   <table class="table table-bordered align-middle">
     <thead>
     <tr class="table-light">
@@ -86,6 +88,7 @@
     </tr>
     </tbody>
   </table>
+  </div>
 </div>
 
 <!-- UPDATE Loan Modal -->
@@ -106,42 +109,42 @@
           <!-- Account ID (hidden) -->
           <input type="hidden" name="accountId" id="updateLoanAccountId"/>
           <div class="mb-3">
-            <label>Id:</label>
+            <label for="updateViewLoanId">Id:</label>
             <input type="text" class="form-control" id="updateViewLoanId" readonly style="background-color: #dddddd"/>
           </div>
           <!-- Customer Info (read-only) -->
           <div class="mb-3">
-            <label>Name:</label>
+            <label for="updateLoanCustomerName">Name:</label>
             <input type="text" class="form-control" id="updateLoanCustomerName" readonly style="background-color: #dddddd"/>
           </div>
           <div class="mb-3">
-            <label>Address:</label>
+            <label for="updateLoanCustomerAddress">Address:</label>
             <input type="text" class="form-control" id="updateLoanCustomerAddress" readonly style="background-color: #dddddd"/>
           </div>
           <div class="mb-3">
-            <label>City:</label>
+            <label for="updateLoanCustomerCity">City:</label>
             <input type="text" class="form-control" id="updateLoanCustomerCity" readonly style="background-color: #dddddd"/>
           </div>
 
           <!-- Account Info (read-only) -->
           <div class="mb-3">
-            <label>Branch:</label>
+            <label for="updateLoanAccountBranch">Branch:</label>
             <input type="text" class="form-control" id="updateLoanAccountBranch" readonly style="background-color: #dddddd"/>
           </div>
           <div class="mb-3">
-            <label>Balance:</label>
+            <label for="updateLoanAccountBalance">Balance:</label>
             <input type="text" class="form-control" id="updateLoanAccountBalance" readonly style="background-color: #dddddd"/>
           </div>
 
           <!-- Loan Date -->
           <div class="mb-3">
-            <label>Loan Date:</label>
+            <label for="updateLoanDate">Loan Date:</label>
             <input type="date" class="form-control" name="loanDate" id="updateLoanDate" required/>
           </div>
 
           <!-- Amount -->
           <div class="mb-3">
-            <label>Amount:</label>
+            <label for="updateLoanAmount">Amount:</label>
             <input type="number" step="0.01" class="form-control" name="amount" id="updateLoanAmount" min="0" required/>
           </div>
         </div>
@@ -171,35 +174,35 @@
 
           <!-- Tüm alanlar read-only, sadece görsel -->
           <div class="mb-3">
-            <label>Id:</label>
+            <label for="deleteViewLoanId">Id:</label>
             <input type="text" class="form-control" id="deleteViewLoanId" readonly style="background-color: #dddddd"/>
           </div>
           <div class="mb-3">
-            <label>Name:</label>
+            <label for="deleteLoanCustomerName">Name:</label>
             <input type="text" class="form-control" id="deleteLoanCustomerName" readonly style="background-color: #dddddd"/>
           </div>
           <div class="mb-3">
-            <label>Address:</label>
+            <label for="deleteLoanCustomerAddress">Address:</label>
             <input type="text" class="form-control" id="deleteLoanCustomerAddress" readonly style="background-color: #dddddd"/>
           </div>
           <div class="mb-3">
-            <label>City:</label>
+            <label for="deleteLoanCustomerCity">City:</label>
             <input type="text" class="form-control" id="deleteLoanCustomerCity" readonly style="background-color: #dddddd"/>
           </div>
           <div class="mb-3">
-            <label>Branch:</label>
+            <label for="deleteLoanAccountBranch">Branch:</label>
             <input type="text" class="form-control" id="deleteLoanAccountBranch" readonly style="background-color: #dddddd"/>
           </div>
           <div class="mb-3">
-            <label>Balance:</label>
+            <label for="deleteLoanAccountBalance">Balance:</label>
             <input type="text" class="form-control" id="deleteLoanAccountBalance" readonly style="background-color: #dddddd"/>
           </div>
           <div class="mb-3">
-            <label>Loan Date:</label>
+            <label for="deleteLoanDate">Loan Date:</label>
             <input type="text" class="form-control" id="deleteLoanDate" readonly style="background-color: #dddddd"/>
           </div>
           <div class="mb-3">
-            <label>Amount:</label>
+            <label for="deleteLoanAmount">Amount:</label>
             <input type="text" class="form-control" id="deleteLoanAmount" readonly style="background-color: #dddddd"/>
           </div>
         </div>
