@@ -31,6 +31,7 @@ public class CustomerServiceImpl implements CustomerService {
         if (customerRepository.findById(customerDTO.getId()).isPresent()) {
             throw new ResourceAlreadyExistsException(ErrorMessages.ERROR_CUSTOMER_ALREADY_EXIST + customerDTO.getId());
         }
+        check(customerDTO);
         Customer customer = new Customer(0, customerDTO.getName(), customerDTO.getAddress(), customerDTO.getCity());
         return customerRepository.save(customer).viewAsCustomerDTO();
     }
@@ -39,6 +40,8 @@ public class CustomerServiceImpl implements CustomerService {
         // Öncelikle mevcut entity'yi repository'den çekiyoruz.
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found: " + id));
+
+        check(customerDTO);
 
         // DTO'dan gelen verilerle entity'yi güncelliyoruz.
         customer.setName(customerDTO.getName());
@@ -54,5 +57,10 @@ public class CustomerServiceImpl implements CustomerService {
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.ERROR_CUSTOMER_NOT_FOUND + ": " + id));
         customerRepository.deleteById(id);
     }
-}
 
+    private void check(CustomerDTO customerDTO) {
+        Rules.text("Name", customerDTO.getName(), 64);
+        Rules.text("Address", customerDTO.getAddress(), 128);
+        Rules.text("City", customerDTO.getCity(), 64);
+    }
+}

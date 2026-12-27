@@ -17,7 +17,7 @@ public class Loan {
     @Column(name="loanDate")
     private LocalDate loanDate;
 
-    @Column(name="amount")
+    @Column(name="amount", precision = 15, scale = 2)
     private BigDecimal amount;
 
     @ManyToOne(fetch = FetchType.LAZY)

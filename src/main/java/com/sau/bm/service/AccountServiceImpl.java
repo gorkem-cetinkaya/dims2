@@ -33,9 +33,7 @@ public class AccountServiceImpl implements AccountService {
         if (accountRepository.findById(accountDTO.getId()).isPresent()) {
             throw new ResourceAlreadyExistsException(ErrorMessages.ERROR_ACCOUNT_ALREADY_EXIST + accountDTO.getId());
         }
-        if (accountDTO.getBalance() == null || accountDTO.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-            throw new InvalidBalanceException("Balance cannot be negative");
-        }
+        check(accountDTO);
         Account account = new Account(0, accountDTO.getBranch(), accountDTO.getBalance());
         return accountRepository.save(account).viewAsAccountDTO();
     }
@@ -45,9 +43,7 @@ public class AccountServiceImpl implements AccountService {
         Account account = accountRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.ERROR_ACCOUNT_NOT_FOUND + ": " + id));
 
-        if (accountDTO.getBalance() == null || accountDTO.getBalance().compareTo(BigDecimal.ZERO) < 0) {
-            throw new InvalidBalanceException("Balance cannot be negative");
-        }
+        check(accountDTO);
 
         // Entity üzerinde güncelleme yapıyoruz.
         account.setBalance(accountDTO.getBalance());
@@ -64,5 +60,19 @@ public class AccountServiceImpl implements AccountService {
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.ERROR_ACCOUNT_NOT_FOUND + ": " + id));
         accountRepository.deleteById(id);
     }
-}
 
+    private void check(AccountDTO accountDTO) {
+        Rules.text("Branch", accountDTO.getBranch(), 64);
+
+        BigDecimal balance = accountDTO.getBalance();
+        if (balance == null) {
+            throw new InvalidBalanceException("Balance is required");
+        }
+        if (balance.signum() < 0) {
+            throw new InvalidBalanceException("Balance cannot be negative");
+        }
+        if (!Rules.fits(balance)) {
+            throw new InvalidBalanceException("Balance can have at most 13 digits and 2 decimals");
+        }
+    }
+}

@@ -5,6 +5,7 @@ import com.sau.bm.dtos.CustomerDTO;
 import com.sau.bm.dtos.LoanDTO;
 import com.sau.bm.exception.InvalidAmountException;
 import com.sau.bm.exception.InvalidBalanceException;
+import com.sau.bm.exception.InvalidInputException;
 import com.sau.bm.exception.ResourceAlreadyExistsException;
 import com.sau.bm.exception.ResourceNotFoundException;
 import com.sau.bm.service.AccountService;
@@ -15,7 +16,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
@@ -145,10 +149,20 @@ public class BankingController {
     }
 
     /** When a rule is broken, the page of the form comes back and says which one. */
-    @ExceptionHandler({InvalidBalanceException.class, InvalidAmountException.class,
+    @ExceptionHandler({InvalidBalanceException.class, InvalidAmountException.class, InvalidInputException.class,
             ResourceNotFoundException.class, ResourceAlreadyExistsException.class})
     public String explain(RuntimeException problem, HttpServletRequest request, RedirectAttributes redirectAttributes){
-        redirectAttributes.addFlashAttribute("error", problem.getMessage());
+        return backWith(problem.getMessage(), request, redirectAttributes);
+    }
+
+    /** A number or a date that can't be read doesn't get as far as the rules. */
+    @ExceptionHandler({BindException.class, MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class})
+    public String explainUnreadable(HttpServletRequest request, RedirectAttributes redirectAttributes){
+        return backWith("Please check the numbers and the date", request, redirectAttributes);
+    }
+
+    private String backWith(String error, HttpServletRequest request, RedirectAttributes redirectAttributes){
+        redirectAttributes.addFlashAttribute("error", error);
         String form = request.getRequestURI().substring(request.getContextPath().length());
         return "redirect:/" + form.split("/")[1]; // "/accounts/add" -> "/accounts"
     }

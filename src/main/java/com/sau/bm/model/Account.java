@@ -17,7 +17,7 @@ public class Account {
     @Column(length = 64)
     private String branch;
 
-    @Column(length = 8)
+    @Column(precision = 15, scale = 2)
     private BigDecimal balance;
 
     @OneToMany(mappedBy = "account", cascade = CascadeType.ALL)
