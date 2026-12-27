@@ -7,6 +7,7 @@ import com.sau.bm.exception.InvalidAmountException;
 import com.sau.bm.exception.InvalidBalanceException;
 import com.sau.bm.exception.InvalidInputException;
 import com.sau.bm.exception.ResourceAlreadyExistsException;
+import com.sau.bm.exception.ResourceInUseException;
 import com.sau.bm.exception.ResourceNotFoundException;
 import com.sau.bm.service.AccountService;
 import com.sau.bm.service.CustomerService;
@@ -150,7 +151,7 @@ public class BankingController {
 
     /** When a rule is broken, the page of the form comes back and says which one. */
     @ExceptionHandler({InvalidBalanceException.class, InvalidAmountException.class, InvalidInputException.class,
-            ResourceNotFoundException.class, ResourceAlreadyExistsException.class})
+            ResourceNotFoundException.class, ResourceAlreadyExistsException.class, ResourceInUseException.class})
     public String explain(RuntimeException problem, HttpServletRequest request, RedirectAttributes redirectAttributes){
         return backWith(problem.getMessage(), request, redirectAttributes);
     }

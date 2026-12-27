@@ -4,8 +4,10 @@ import com.sau.bm.dtos.CustomerDTO;
 import com.sau.bm.exception.ResourceAlreadyExistsException;
 import com.sau.bm.model.Customer;
 import com.sau.bm.exception.ErrorMessages;
+import com.sau.bm.exception.ResourceInUseException;
 import com.sau.bm.exception.ResourceNotFoundException;
 import com.sau.bm.repository.CustomerRepository;
+import com.sau.bm.repository.LoanRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,9 +15,11 @@ import java.util.List;
 @Service
 public class CustomerServiceImpl implements CustomerService {
     private final CustomerRepository customerRepository;
+    private final LoanRepository loanRepository;
 
-    public CustomerServiceImpl(CustomerRepository customerRepository) {
+    public CustomerServiceImpl(CustomerRepository customerRepository, LoanRepository loanRepository) {
         this.customerRepository = customerRepository;
+        this.loanRepository = loanRepository;
     }
 
     public CustomerDTO getCustomerById(long id) {
@@ -55,6 +59,9 @@ public class CustomerServiceImpl implements CustomerService {
     public void deleteCustomer(long id) {
         customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.ERROR_CUSTOMER_NOT_FOUND + ": " + id));
+        if (loanRepository.existsByCustomerId(id)) {
+            throw new ResourceInUseException("Delete the loans of this customer first");
+        }
         customerRepository.deleteById(id);
     }
 

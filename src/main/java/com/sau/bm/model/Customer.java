@@ -21,7 +21,7 @@ public class Customer {
     @Column(length = 64)
     private String city;
 
-    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "customer")
     private List<Loan> loans;
 
     public Customer() {}

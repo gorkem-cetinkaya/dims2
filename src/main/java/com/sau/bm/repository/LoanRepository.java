@@ -4,4 +4,8 @@ import com.sau.bm.model.Loan;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface LoanRepository extends JpaRepository<Loan, Long> {
+
+    boolean existsByCustomerId(long customerId);
+
+    boolean existsByAccountId(long accountId);
 }

@@ -16,9 +16,9 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
     }
 
-    @ExceptionHandler(value = ResourceAlreadyExistsException.class)
+    @ExceptionHandler(value = {ResourceAlreadyExistsException.class, ResourceInUseException.class})
     @ResponseStatus(HttpStatus.CONFLICT)
-    public ResponseEntity<ErrorResponse> handleResourceAlreadyExistsException(Exception ex){
+    public ResponseEntity<ErrorResponse> handleConflict(Exception ex){
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage()));
     }

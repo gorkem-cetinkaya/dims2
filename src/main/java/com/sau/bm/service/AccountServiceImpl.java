@@ -4,9 +4,11 @@ import com.sau.bm.dtos.AccountDTO;
 import com.sau.bm.exception.ErrorMessages;
 import com.sau.bm.exception.InvalidBalanceException;
 import com.sau.bm.exception.ResourceAlreadyExistsException;
+import com.sau.bm.exception.ResourceInUseException;
 import com.sau.bm.exception.ResourceNotFoundException;
 import com.sau.bm.model.Account;
 import com.sau.bm.repository.AccountRepository;
+import com.sau.bm.repository.LoanRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -15,9 +17,11 @@ import java.util.List;
 @Service
 public class AccountServiceImpl implements AccountService {
     private final AccountRepository accountRepository;
+    private final LoanRepository loanRepository;
 
-    public AccountServiceImpl(AccountRepository accountRepository) {
+    public AccountServiceImpl(AccountRepository accountRepository, LoanRepository loanRepository) {
         this.accountRepository = accountRepository;
+        this.loanRepository = loanRepository;
     }
 
     public AccountDTO getAccountById(long id) {
@@ -58,6 +62,9 @@ public class AccountServiceImpl implements AccountService {
     public void deleteAccount(long id) {
         accountRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.ERROR_ACCOUNT_NOT_FOUND + ": " + id));
+        if (loanRepository.existsByAccountId(id)) {
+            throw new ResourceInUseException("Delete the loans of this account first");
+        }
         accountRepository.deleteById(id);
     }
 

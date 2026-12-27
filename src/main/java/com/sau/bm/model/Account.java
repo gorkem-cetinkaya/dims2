@@ -20,7 +20,7 @@ public class Account {
     @Column(precision = 15, scale = 2)
     private BigDecimal balance;
 
-    @OneToMany(mappedBy = "account", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "account")
     private List<Loan> loans;
 
     public AccountDTO viewAsAccountDTO() {
