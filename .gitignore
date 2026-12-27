@@ -1,0 +1,8 @@
+target/
+
+# Local settings and editor files
+.env
+application-local.properties
+.idea/
+*.iml
+.vscode/
